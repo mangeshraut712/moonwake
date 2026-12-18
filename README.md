@@ -53,3 +53,5 @@ After intentional source changes, run `npm run sync` to regenerate the three tra
 Open the scenes in Blender material preview. With Python and `bpy==5.3.1`, run `python art/validate_people.py` to check the four villager rigs against their GLBs. The optional `python art/humans.py` overwrites the four character scenes and exports. Back up hand edits first. Blender’s 120-frame loops are references. In the game, gestures follow the reversible flight clock.
 
 The standalone build includes the [Three.js license](public/THREE-LICENSE.txt) and credits [Poly Haven’s CC0 materials](https://polyhaven.com/license).
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
