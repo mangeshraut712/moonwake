@@ -21,6 +21,8 @@ Save the standalone file as `Moonwake.html` or open `hearth/index.html` from a c
 
 Stay level through a bell hoop. A perfect throw earns a rewind once per house, with room for three. Try for 2,705 points with all seven bells before skim bonuses. Daily changes the route’s bell positions by UTC date. Storm adds fog and crosswinds. Scores and ghost routes stay in browser storage and can differ between addresses.
 
+For the two-flight playtest, animation checks and performance targets, see [GAME.md](GAME.md).
+
 ## Build from source
 
 Use Node.js 22 or newer with npm. Run these commands from the repository root.

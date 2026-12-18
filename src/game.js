@@ -1184,7 +1184,8 @@ function play(n){
  if(muted)return
  let a=fx[n];a.currentTime=0;a.volume=.65;a.play().catch(()=>{})
 }
-function announce(txt){$('note').textContent=txt;message=1.66}
+let approachHint=false
+function announce(txt,hint=false){approachHint=hint;$('note').textContent=txt;message=1.66}
 const show=(id,b)=>$(id).hidden=!b
 const main=document.querySelector('main')
 function start(){
@@ -1216,6 +1217,7 @@ function menu(pause){
  $('story').textContent=pause?'Steer to the diamond. Throw on gold. A perfect throw recharges rewind.\nTake the bell or climb over the center for a shortcut. Dive near rooftops for extra points.':(hits===8?'Eight homes lit. No letter left behind.':'You lit '+hits+' homes. Bring light to all eight before midnight.')+'　Best score '+best
  if(!pause)finish();$('start').textContent=pause?'Resume flight':'Fly again'
 }
+function perfectAim(h){return abs(lane-h.offset)<2&&abs(h.d-d-19)<7}
 function can(h){return h&&h.d-d<=32&&h.d-d>=3&&abs(lane-h.offset)<4.8}
 function drop(){
  if(state!=='run'||reverse)return
@@ -1226,8 +1228,8 @@ function drop(){
  }
  let h=homes[idx]
  if(tokens.some(t=>t.rung&&t.o.visible))return
- if(!can(h)){announce(!h?'Follow the river':h.d-d>32?'Wait for gold':h.offset<lane?'Steer left':'Steer right');return}
- let perfect=abs(lane-h.offset)<2&&abs(h.d-d-19)<7
+ if(!can(h)){announce(!h?'Follow the river':h.d-d>32?'Wait for gold':h.offset<lane?'Steer left':'Steer right',!!h);return}
+ let perfect=perfectAim(h)
  medals[idx]=perfect?2:1
  if(perfect&&!(earned&(1<<idx))){charges=min(3,charges+1);earned|=1<<idx}
  if(perfect&&combo>=1)surge=2.3
@@ -1269,23 +1271,33 @@ function updateHud(dt){
  caption('lights',homes.map(h=>h.light.visible?'✦':'·').join(' '))
  caption('undo',reverse?'↶  '+reverse.toFixed(1)+'s':'↶  Rewind  ·  '+charges)
  $('undo').disabled=!!reverse||!charges||d<6
- if(reverse){caption('note','Follow your moonwake');return}
+ if(reverse){show('aim',false);caption('drop','Rewinding');$('drop').className='';caption('note','Follow your moonwake');return}
  if(surge>0&&message<=0){caption('note','Perfect streak   ·   Surge');message=.05}
- let h=homes[idx],ok=can(h),bonus=tokens.find(t=>t.o.visible&&t.dist-d<47)
+ let h=homes[idx],ok=can(h),bonus=tokens.find(t=>t.o.visible&&t.dist-d<47&&(!h||t.dist<h.d))
+ // An early tap must never leave a stale instruction over a valid throw.
+ if(approachHint&&(ok||bell()||shots.length)){approachHint=false;message=0}
  // Keep the light count stable so the last throw doesn't invalidate every lit shader.
  signal.intensity=h?68:0
  for(let o of [target,ring,beacon])o.visible=!!h&&state!=='end'
  if(h){
  target.position.set(h.x,h.y+2.9+.35*sin(time*4),-h.d);target.rotation.y=time*2;target.scale.y=1.54
  ring.position.set(h.x,h.y+.24,-h.d);signal.position.copy(target.position);beacon.position.copy(target.position)
- let u=target.position.clone().project(cam)
- $('aim').style.left=clamp(50+u.x*50,14,86)+'%';$('aim').style.top=clamp(50-u.y*50-3,25,82)+'%'
- caption('aim',h.name+' · '+Math.ceil(h.d-d)+'m')
- $('aim').className=ok?'ready':''
  }
- show('aim',!observer&&!cutaway&&view<.3&&!!h&&!shots.length&&!bonus&&h.d-d<76)
+ const aiming=!observer&&!cutaway&&view<.3&&!!h&&!shots.length&&!bonus&&h.d-d<76
+ show('aim',aiming)
+ if(aiming){
+  const u=target.position.clone().project(cam),inset=clamp(8300/innerWidth,10,46)
+  const aim=$('aim'),perfect=ok&&perfectAim(h)
+  const steer=abs(h.offset-lane)>=4.8
+  const cue=perfect?'✦ Perfect aim':ok?'Deliver now':steer?(h.offset<lane?'◀ Left':'Right ▶'):'Hold'
+  caption('cue',cue)
+  caption('address',h.name+' · '+Math.ceil(h.d-d)+'m')
+  aim.className=perfect?'perfect':ok?'ready':''
+  aim.style.left=clamp(50+u.x*50,inset,100-inset)+'%'
+  aim.style.top=clamp(50-u.y*50-3,innerHeight>innerWidth?34:27,82)+'%'
+ }
  $('drop').className=ok||bell()?'ready':''
- caption('drop',!h?'To the great tree':ok?'✦　Deliver now　✦':bell()?'✦　Ring bell now　✦':bonus&&alt>2.6?'High pass · Center':bonus?.rung?'Hold the line':bonus?(bonus.offset-lane>2.55?'Hoop right　▶':bonus.offset-lane< -2.55?'◀　Hoop left':'Bell ahead · Get ready'):abs(h.offset-lane)>4.7?(h.offset<lane?'◀　Steer left':'Steer right　▶'):'Hold your line')
+ caption('drop',!h?'To the great tree':ok?'✦　Deliver now　✦':bell()?'✦　Ring bell now　✦':bonus&&alt>2.6?'High pass · Center':bonus?.rung?'Hold the line':bonus?(bonus.offset-lane>2.55?'Hoop right　▶':bonus.offset-lane< -2.55?'◀　Hoop left':'Bell ahead · Get ready'):abs(h.offset-lane)>=4.8?(h.offset<lane?'◀　Steer left':'Steer right　▶'):'Hold your line')
  caption('district',districts[clamp(Math.floor((d+4)/84),0,7)]+'　'+Math.ceil(max(0,696-d)/11.6)+'s')
  $('bar').style.width=d/6.96+'%';const label=hits+' / 8<br><b>'+points+' pts　·　'+bells+(bells===1?' bell':' bells')+'</b>'
  if($('score').innerHTML!==label)$('score').innerHTML=label

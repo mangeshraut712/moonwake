@@ -6,8 +6,8 @@ main{display:flex;flex-direction:column;justify-content:center;align-items:start
 small,button,b,label{font:600 11px Arial;letter-spacing:.15em;text-transform:uppercase;color:#ffdc99}
 h1{font:normal clamp(54px,7vw,160px)/1 Georgia;margin:24px 0 4px;letter-spacing:-.055em}h2{margin:0;font:italic clamp(24px,3vw,70px)/1.1 Georgia;color:#ffdb94}
 p{font:normal clamp(16px,1.4vw,23px)/1.55 Georgia;max-width:23em;color:#ebf0ff;margin:4vh 0}button{cursor:pointer;background:#08162baf;border:1px solid #ffe0ab80;padding:14px;border-radius:4px;box-shadow:0 6px 26px #06102455}button:hover{background:#344359}#start,#drop.ready{color:#28192a;background:linear-gradient(120deg,#fff3bd,#eeb469);padding:19px 30px}#start:hover{filter:brightness(1.14)}label{margin-top:20px;color:#dae6fd;letter-spacing:.11em;font-size:10px}aside{position:fixed;right:3vw;top:4vh}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px #000;text-align:center}#score{position:absolute;top:4vh;left:4vw;text-align:left;font-size:28px}#route{position:absolute;top:5vh;width:40%;left:30%;font-size:21px}#track{height:2px;background:#ffffff42;margin:9px auto;width:60%}#bar{height:100%;background:#ffc267}
-#drop{position:absolute;bottom:2.5%;left:50%;transform:translateX(-50%);pointer-events:auto;min-width:214px;height:46px;padding:8px!important}#aim{position:absolute;transform:translate(-50%,-100%);font:bold 12px Arial;color:#fff4c6;white-space:nowrap;letter-spacing:.09em}
-#aim:after{content:'◇';font:46px/1 Georgia;display:block;text-shadow:0 0 10px orange,0 0 4px black}#aim.ready:after{content:'◈';color:#fff;font-size:60px}
+#drop{position:absolute;bottom:2.5%;left:50%;transform:translateX(-50%);pointer-events:auto;min-width:214px;height:46px;padding:8px!important}
+
 #note{position:absolute;top:19%;width:100%;font:italic 25px Georgia;color:#ffedb9} [hidden]{display:none!important}
 @media(max-width:750px),(max-height:490px){main{justify-content:flex-end;padding:6vw 6vw 6vh;background:linear-gradient(0deg,#061024fa,transparent 90%)}#route{top:13%;width:100%;left:0;font-size:16px}#track{width:40%}#note{top:22%;font-size:18px}p{margin:14px 0;max-width:320px}small,b,button{font-size:10px}h1{margin-top:10px}label{margin-top:10px}}
 @media(max-height:490px){main{padding:4vh 6vw;background:linear-gradient(90deg,#061024f5,transparent)}h1{font-size:42px}#start{padding:12px}#route{top:5%}#drop{height:38px}}
@@ -24,8 +24,16 @@ p{font:normal clamp(16px,1.4vw,23px)/1.55 Georgia;max-width:23em;color:#ebf0ff;m
 #mode{color:#affff3}
 @media(max-width:660px){#undo{bottom:10%;left:50%;transform:translateX(-50%)}#controls button,#rewards button{font-size:9px;padding:9px}#story{margin:12px 0}#tip{font-size:9px}#score{font-size:21px}#note{top:26%}#controls{gap:4px}}
 @media(max-height:600px){main{overflow:auto;justify-content:start;padding:16px 5vw}#story{font-size:14px;margin:6px 0}h1{font-size:38px}h2{font-size:22px}#tip{font-size:9px}#controls,#rewards{margin-top:6px}}
+#aim{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:600 12px Arial;color:#fff;border:1px solid #b6deee99;background:#101e35ed;border-radius:10px;padding:6px 12px;box-shadow:0 3px 10px #06112455}
+#cue{display:block;font:800 12px Arial;text-transform:uppercase;letter-spacing:.12em;margin-top:3px;color:#a2edff}
+#aim:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#a2edff}
+#aim.ready,#aim.perfect{background:#ffda8e;color:#30192b;text-shadow:none;border-color:#fff4c5}
+#aim.ready:after,#aim.perfect:after{border-top-color:#ffda8e}
+#aim.ready #cue,#aim.perfect #cue{color:inherit}
+#aim.perfect{background:#fff1bb;box-shadow:0 0 16px #ffaf39aa}
+@media(max-height:480px){#aim{font-size:10px;padding:3px 8px}#cue{font-size:10px;margin-top:1px}}
 </style>
 <canvas></canvas><div id=shade></div>
-<div id=veil hidden></div><div id=letter hidden></div><div id=hud hidden><button id=undo>↶ Rewind</button><div id=score></div><div id=route><span id=district></span><div id=track><div id=bar></div></div><div id=lights></div></div><div id=aim></div><div id=note></div><button id=drop>Follow the star</button></div>
+<div id=veil hidden></div><div id=letter hidden></div><div id=hud hidden><button id=undo>↶ Rewind</button><div id=score></div><div id=route><span id=district></span><div id=track><div id=bar></div></div><div id=lights></div></div><div id=aim><span id=address></span><strong id=cue></strong></div><div id=note></div><button id=drop>Follow the star</button></div>
 <main><small id=kicker>✦　 Christmas Eve　 /　 11:59 PM</small><h1>Moonwake</h1><h2>The Last Christmas</h2><p id=story>Eight dark streets. One minute until midnight.<br>Deliver a gift to bring each street back to life.</p><button id=start disabled>Lighting the valley…</button><div id=controls><button id=mode>Classic ▸</button><button id=skin>Sleigh · Ruby</button><button id=ghost>Ghost · On</button></div><div id=rewards hidden><button id=share>Save scorecard ↓</button><button id=back>Flight menu</button></div><label id=tip>A / D or drag to steer · Space or tap on gold · R rewind<br>W / S climb or dive · Hold C for side view · V for villagers after a gift · P pause</label></main>
 <aside><button id=sound>Sound on</button> <button id=pause hidden>Ⅱ</button></aside><script src=game.js></script></html>
