@@ -1,0 +1,20 @@
+{
+  "name": "moonwake-last-christmas",
+  "version": "1.0.0",
+  "description": "Moonwake — The Last Christmas (Hearth)",
+  "scripts": {
+    "test": "npm run build && node scripts/check.cjs && node tests/cast-test.mjs && node tests/verify.cjs && node tests/exercise.cjs && node tests/flight-test.cjs && node tests/route.cjs && node tests/wardrobe.cjs && node tests/camera.cjs && node tests/trial.cjs",
+    "build": "esbuild src/game.js --bundle --minify --outfile=public/game.js && node scripts/package.cjs",
+    "preview": "python3 scripts/preview.py",
+    "sync": "npm run build && node scripts/check.cjs --sync"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0"
+  },
+  "private": true
+}

@@ -1,0 +1,21 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--ignore-gpu-blocklist']})
+ try{
+ const p=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true})
+ await p.context().setOffline(true)
+ const errors=[];p.on('pageerror',e=>errors.push(e.message))
+ await p.goto('file://'+__dirname+'/../Moonwake.html?capture');await p.waitForSelector('#start:enabled')
+ await p.tap('#sound');await p.tap('#start')
+ const step=n=>p.evaluate(n=>{let s;while(n--)s=tick(1/15);return s},n)
+ let result=await step(1000)
+ assert.equal(result.hits,0);assert.equal(result.points,0);assert.equal(result.state,'end')
+ console.log('Landscape offline zero-input flight',result)
+ await p.tap('#start')
+ await step(92)
+ await p.keyboard.down('d');await step(5);await p.keyboard.up('d')
+ let gate=await step(30);assert.equal(gate.points,75);assert.equal(gate.hits,0)
+ console.log('Optional unstruck hoop',gate.points)
+ assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})()

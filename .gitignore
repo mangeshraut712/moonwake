@@ -1,0 +1,10 @@
+node_modules/
+preview/
+Moonwake.html
+public/game.js
+*.blend[0-9]*
+*.log
+*.zip
+.DS_Store
+__pycache__/
+.env*
