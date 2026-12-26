@@ -1409,6 +1409,8 @@ for(const [id,action] of [['drop',drop],['undo',rewind]]){
  $(id).onclick=e=>{if(e.detail===0)action()}
 }
 onkeydown=e=>{
+ // Returning alone still lets held Enter click the newly focused Resume button.
+ if(e.repeat&&e.key==='Enter'&&e.target.tagName==='BUTTON')e.preventDefault()
  if(e.repeat||reverse)return
  if(e.code==='KeyR')rewind()
  else if(['ArrowUp','KeyW'].includes(e.code))climb=true
