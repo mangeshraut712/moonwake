@@ -240,7 +240,6 @@ $('share').onclick=()=>{
  let a=document.createElement('a');a.download='Moonwake.png';a.href=c.toDataURL();a.click()
 }
 $('back').onclick=()=>location.reload()
-$('undo').onpointerdown=rewind
 $('ghost').onclick=()=>{ghostOn=!ghostOn;caption('ghost','Ghost · '+(ghostOn?'On':'Off'))}
 $('mode').onclick=()=>{
  mode=(mode+1)%3;caption('mode',modes[mode]+' ▸')
@@ -1400,10 +1399,17 @@ function frame(dt){
 }
 $('start').onclick=start;$('pause').onclick=()=>menu(true)
 $('sound').onclick=()=>{muted=!muted;if(backGain)backGain.gain.value=muted?0:.45;music.muted=muted;$('sound').textContent=muted?'Sound off':'Sound on';if(!muted&&state==='run'&&!reverse)music.play()}
-$('drop').onpointerdown=drop
+// Taps act on press. Keyboard and assistive clicks have no pointer click count.
+for(const [id,action] of [['drop',drop],['undo',rewind]]){
+ $(id).onpointerdown=action
+ $(id).onclick=e=>{if(e.detail===0)action()}
+}
 onkeydown=e=>{
  if(e.repeat||reverse)return
- if(state==='run'&&document.activeElement.tagName==='BUTTON')document.activeElement.blur()
+ if(state==='run'&&e.target.tagName==='BUTTON'){
+  if(['Enter','NumpadEnter','Space','Tab'].includes(e.code))return
+  e.target.blur()
+ }
  if(e.code==='KeyR')rewind()
  if(['ArrowUp','KeyW'].includes(e.code))climb=true
  if(['ArrowDown','KeyS'].includes(e.code))dive=true
