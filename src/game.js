@@ -1406,19 +1406,20 @@ for(const [id,action] of [['drop',drop],['undo',rewind]]){
 }
 onkeydown=e=>{
  if(e.repeat||reverse)return
- if(state==='run'&&e.target.tagName==='BUTTON'){
-  if(['Enter','NumpadEnter','Space','Tab'].includes(e.code))return
-  e.target.blur()
- }
  if(e.code==='KeyR')rewind()
- if(['ArrowUp','KeyW'].includes(e.code))climb=true
- if(['ArrowDown','KeyS'].includes(e.code))dive=true
- if(e.code==='KeyV'&&state==='run')watch=true
- if(e.code==='KeyC'&&state==='run'){orbit=true;angleSide=lane>0?-1:1}
- if(['ArrowLeft','KeyA'].includes(e.code))left=true
- if(['ArrowRight','KeyD'].includes(e.code))right=true
- if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(state==='run')drop();else if(state!=='finale')start()}
- if(e.code==='Escape'||e.code==='KeyP'){if(state==='run')menu(true);else if(state==='paused')start()}
+ else if(['ArrowUp','KeyW'].includes(e.code))climb=true
+ else if(['ArrowDown','KeyS'].includes(e.code))dive=true
+ else if(e.code==='KeyV'&&state==='run')watch=true
+ else if(e.code==='KeyC'&&state==='run'){orbit=true;angleSide=lane>0?-1:1}
+ else if(['ArrowLeft','KeyA'].includes(e.code))left=true
+ else if(['ArrowRight','KeyD'].includes(e.code))right=true
+ else {
+  if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(state==='run')drop();else if(state!=='finale')start()}
+  if(e.code==='Escape'||e.code==='KeyP'){if(state==='run')menu(true);else if(state==='paused')start()}
+  return
+ }
+ // Only flight shortcuts return button focus to the game. Leave Shift+Tab native.
+ if(state==='run'&&e.target.tagName==='BUTTON')e.target.blur()
 }
 onkeyup=e=>{if(['ArrowUp','KeyW'].includes(e.code))climb=false;if(['ArrowDown','KeyS'].includes(e.code))dive=false;if(e.code==='KeyV')watch=false
  if(e.code==='KeyC')orbit=false;if(['ArrowLeft','KeyA'].includes(e.code))left=false;if(['ArrowRight','KeyD'].includes(e.code))right=false}
