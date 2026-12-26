@@ -41,12 +41,17 @@ const {pathToFileURL} = require('node:url')
         assert.match(await page.textContent('#sound'), /on/i)
       }
     }
-    await page.focus('#sound')
-    await page.keyboard.press('Tab')
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'pause')
-    await page.keyboard.press('Space')
-    assert.equal((await step(1)).state, 'paused')
-    await page.locator('#start').press('Enter')
+    for (const key of ['Space', 'Enter']) {
+      await page.focus('#sound')
+      await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'pause')
+      assert.equal(await page.getByRole('button', {name:'Pause flight'}).count(), 1)
+      await page.keyboard.press(key)
+      assert.equal((await step(1)).state, 'paused')
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'start')
+      await page.keyboard.press('Enter')
+      assert.equal((await step(1)).state, 'run')
+    }
     await page.locator('#undo').press('Enter')
     const rewind = await step(1)
     assert.ok(rewind.reverse > 0)

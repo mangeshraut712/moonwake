@@ -17,7 +17,7 @@ Save the standalone file as `Moonwake.html` or open `hearth/index.html` from a c
 | Deliver or ring a bell | Space or tap when gold |
 | Rewind up to three seconds | R or the rewind button |
 | Side view / villager view after delivery | Hold C / V |
-| Pause | P |
+| Pause or resume | P or Escape. Activating Pause flight moves keyboard focus to Resume flight. |
 
 Stay level through a bell hoop. A perfect throw earns a rewind once per house, with room for three. Try for 2,705 points with all seven bells before skim bonuses. Daily changes the route’s bell positions by UTC date. Storm adds fog and crosswinds. Scores and ghost routes stay in browser storage and can differ between addresses.
 

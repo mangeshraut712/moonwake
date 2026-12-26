@@ -1397,7 +1397,11 @@ function frame(dt){
  if(state==='run'&&!wasReverse)remember()
  renderer.render(scene,cam)
 }
-$('start').onclick=start;$('pause').onclick=()=>menu(true)
+function pauseFlight(){
+ menu(true)
+ if(state==='paused')$('start').focus()
+}
+$('start').onclick=start;$('pause').onclick=pauseFlight
 $('sound').onclick=()=>{muted=!muted;if(backGain)backGain.gain.value=muted?0:.45;music.muted=muted;$('sound').textContent=muted?'Sound off':'Sound on';if(!muted&&state==='run'&&!reverse)music.play()}
 // Taps act on press. Keyboard and assistive clicks have no pointer click count.
 for(const [id,action] of [['drop',drop],['undo',rewind]]){
@@ -1416,7 +1420,7 @@ onkeydown=e=>{
  else {
   if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(state==='run')drop();else if(state!=='finale')start()}
   if(e.code==='Escape'||e.code==='KeyP'){
-   if(state==='run'){menu(true);$('start').focus()}
+   if(state==='run')pauseFlight()
    else if(state==='paused')start()
   }
   return
