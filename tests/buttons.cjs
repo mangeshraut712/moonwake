@@ -30,6 +30,18 @@ const {pathToFileURL} = require('node:url')
     await page.keyboard.press('Tab')
     await page.keyboard.press('Space')
     assert.match(await page.textContent('#sound'), /on/i)
+    for (const pause of ['p', 'Escape']) {
+      for (const resume of ['Enter', 'Space']) {
+        await page.focus('#sound')
+        await page.keyboard.press(pause)
+        assert.equal((await step(1)).state, 'paused')
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'start')
+        await page.keyboard.press(resume)
+        assert.equal((await step(1)).state, 'run')
+        assert.match(await page.textContent('#sound'), /on/i)
+      }
+    }
+    await page.focus('#sound')
     await page.keyboard.press('Tab')
     assert.equal(await page.evaluate(() => document.activeElement.id), 'pause')
     await page.keyboard.press('Space')

@@ -1415,7 +1415,10 @@ onkeydown=e=>{
  else if(['ArrowRight','KeyD'].includes(e.code))right=true
  else {
   if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(state==='run')drop();else if(state!=='finale')start()}
-  if(e.code==='Escape'||e.code==='KeyP'){if(state==='run')menu(true);else if(state==='paused')start()}
+  if(e.code==='Escape'||e.code==='KeyP'){
+   if(state==='run'){menu(true);$('start').focus()}
+   else if(state==='paused')start()
+  }
   return
  }
  // Only flight shortcuts return button focus to the game. Leave Shift+Tab native.
