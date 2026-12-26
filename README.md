@@ -19,7 +19,7 @@ Save the standalone file as `Moonwake.html` or open `hearth/index.html` from a c
 | Side view / villager view after delivery | Hold C / V |
 | Pause or resume | P or Escape. Activating Pause flight moves keyboard focus to Resume flight. |
 
-Stay level through a bell hoop. A perfect throw earns a rewind once per house, with room for three. Try for 2,705 points with all seven bells before skim bonuses. Daily changes the route’s bell positions by UTC date. Storm adds fog and crosswinds. Scores and ghost routes stay in browser storage and can differ between addresses.
+Stay level through a bell hoop. A perfect throw earns a rewind once per house, with room for three. Try for 2,705 points with all seven bells before skim bonuses. Daily sets the bell positions and best score by the UTC date when you start a flight. Resuming keeps that date, even after midnight. Storm adds fog and crosswinds. Scores and ghost routes stay in browser storage and can differ between addresses.
 
 For the two-flight playtest, animation checks and performance targets, see [GAME.md](GAME.md).
 

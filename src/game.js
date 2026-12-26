@@ -66,7 +66,9 @@ for(let key of ['opaque','emissive'])paint[key]=key==='opaque'?new T.MeshLambert
 // Keep the rewind ledger separate from the reversible world, so a perfect
 // delivery can fund one extra rewind but can never farm itself.
 const districts=['Lantern Harbor','Gingerbread Market','Polar Railway','Clocktower Square','Crystal Forest','Star Observatory','Aurora Bridge','The Last House']
-const modes=['Classic','Daily','Storm'],day=new Date().toISOString().slice(0,10)
+const modes=['Classic','Daily','Storm']
+const utcDay=()=>new Date().toISOString().slice(0,10)
+let day
 let mode=0,skin=0,ghostOn=true,alt=0,climb=false,dive=false,touchY=null,tilt=0,surge=0,skim=0
 let history=[],reverse=0,charges=1,earned=0,track=[],bestTrack=[],medals=[],finalTime=0,finishScore='',restored=0
 let soundCtx,backward,backSource,backGain
@@ -140,6 +142,8 @@ function replayFirework(k,t){
 }
 let future=[],baseOffsets
 function newFlight(){
+ // Keep the route, best score and share card on the same UTC day through pauses.
+ day=utcDay()
  alt=tilt=surge=skim=reverse=earned=finalTime=0;climb=dive=false;touchY=null
  charges=1;track=[];history=[];medals=Array(8).fill(0)
  bestTrack=readSave(clockKey(),{}).track||[]
@@ -243,7 +247,7 @@ $('back').onclick=()=>location.reload()
 $('ghost').onclick=()=>{ghostOn=!ghostOn;caption('ghost','Ghost · '+(ghostOn?'On':'Off'))}
 $('mode').onclick=()=>{
  mode=(mode+1)%3;caption('mode',modes[mode]+' ▸')
- $('story').textContent=['Eight dark streets. One minute until midnight.\nDeliver a gift to bring each street back to life.','Daily · '+day+' UTC\nA new line of bells for everyone each day.','Storm · Crosswinds and freezing fog.\nFly low over a rooftop for extra points.'][mode]
+ $('story').textContent=['Eight dark streets. One minute until midnight.\nDeliver a gift to bring each street back to life.','Daily · '+utcDay()+' UTC\nA new line of bells for everyone each day.','Storm · Crosswinds and freezing fog.\nFly low over a rooftop for extra points.'][mode]
 }
 $('skin').onclick=()=>{
  if(!ready)return
