@@ -69,7 +69,10 @@ const districts=['Lantern Harbor','Gingerbread Market','Polar Railway','Clocktow
 const modes=['Classic','Daily','Storm']
 const utcDay=()=>new Date().toISOString().slice(0,10)
 let day
-let mode=0,skin=0,ghostOn=true,alt=0,climb=false,dive=false,touchY=null,tilt=0,surge=0,skim=0
+// Each physical key stays active until its own release, even during a handoff.
+const steeringKeys=new Set(['ArrowUp','KeyW','ArrowDown','KeyS','ArrowLeft','KeyA','ArrowRight','KeyD'])
+const held=new Set()
+let mode=0,skin=0,ghostOn=true,alt=0,touchY=null,tilt=0,surge=0,skim=0
 let history=[],reverse=0,charges=1,earned=0,track=[],bestTrack=[],medals=[],finalTime=0,finishScore='',restored=0
 let soundCtx,backward,backSource,backGain
 const clockKey=()=> 'wake3-'+modes[mode]+(mode===1?day:'')
@@ -144,7 +147,7 @@ let future=[],baseOffsets
 function newFlight(){
  // Keep the route, best score and share card on the same UTC day through pauses.
  day=utcDay()
- alt=tilt=surge=skim=reverse=earned=finalTime=0;climb=dive=false;touchY=null
+ alt=tilt=surge=skim=reverse=earned=finalTime=0;held.clear();touchY=null
  charges=1;track=[];history=[];medals=Array(8).fill(0)
  bestTrack=readSave(clockKey(),{}).track||[]
  baseOffsets??=tokens.map(t=>t.offset)
@@ -198,7 +201,7 @@ function restore(dt){
  track.length=Math.round(d*2)+1
  if(!reverse){
   backSource?.stop();backSource=null;$('veil').hidden=true
-  left=right=climb=dive=false;drag=down=touchY=null
+  held.clear();drag=down=touchY=null
   music.currentTime=d/11.6;if(!muted)music.play().catch(()=>{})
   announce('A second chance')
  }
@@ -211,6 +214,7 @@ function fly(dt){
   emit(team.position,92,3);play('bonus');announce('High pass   +115   ·   Surge')
  }
 
+ const climb=held.has('ArrowUp')||held.has('KeyW'),dive=held.has('ArrowDown')||held.has('KeyS')
  let targetY=touchY??(climb?3.8:dive?-2.4:0)
  tilt+=((targetY-alt)*5-tilt)*(1-exp(-dt*8))
  alt=clamp(alt+tilt*dt,max(-2.4,5.15-level(d)),4)
@@ -1181,7 +1185,7 @@ let bells=0
 function bell(){
  return abs(alt)<2.6&&tokens.find(t=>t.o.visible&&!t.rung&&t.dist-d<=12&&t.dist>d&&abs(lane-t.offset)<=2.55)
 }
-let state='title',time=0,d=0,lane=0,v=0,left=false,right=false,drag=null,idx=0,hits=0,points=0,combo=0,message=0,muted=false,ready=false,startTime=0
+let state='title',time=0,d=0,lane=0,v=0,drag=null,idx=0,hits=0,points=0,combo=0,message=0,muted=false,ready=false,startTime=0
 let music,fx={}
 function play(n){
  if(muted)return
@@ -1209,8 +1213,8 @@ function menu(pause){
  $('controls').hidden=true
  $('tip').textContent=pause?'W / S change height · R rewind · Space deliver · P resume':'✧ delivered   ✦ perfect   ★ perfect + bell   ·   final star for eight homes'
  if(!pause&&medals[7]===2&&hits===8)medals[7]=3
- watch=false;down=touchY=drag=null;dive=climb=false;orbit=false
- state=pause?'paused':'end';music.pause();left=right=false;drag=null
+ watch=false;down=touchY=drag=null;held.clear();orbit=false
+ state=pause?'paused':'end';music.pause()
  main.hidden=false;show('hud',false);show('pause',false)
  $('kicker').textContent=pause?'Christmas Eve　 /　 Flight paused':'Midnight　 /　 '+hits+' of 8 letters　 /　 '+points+' pts　 /　 '+bells+' bells'
  document.querySelector('h1').textContent=pause?'Paused':hits===8?'All is bright':hits>=5?'A warm night':'Snowfall'
@@ -1244,6 +1248,7 @@ function drop(){
 function advance(dt){
  d+=dt*11.6;fly(dt)
  let goal=drag!==null?clamp((drag/innerWidth-.5)*25,-10,10):null
+ const left=held.has('ArrowLeft')||held.has('KeyA'),right=held.has('ArrowRight')||held.has('KeyD')
  v+=((goal===null?(surge>0?18:13)*(Number(right)-Number(left)):clamp((goal-lane)*7,-18,18))-v)*(1-exp(-dt*9))
  lane=clamp(lane+v*dt,-10,10)
  let h=homes[idx]
@@ -1417,12 +1422,9 @@ onkeydown=e=>{
  if(e.repeat&&e.key==='Enter'&&e.target.tagName==='BUTTON')e.preventDefault()
  if(e.repeat||reverse)return
  if(e.code==='KeyR')rewind()
- else if(['ArrowUp','KeyW'].includes(e.code))climb=true
- else if(['ArrowDown','KeyS'].includes(e.code))dive=true
+ else if(state==='run'&&steeringKeys.has(e.code))held.add(e.code)
  else if(e.code==='KeyV'&&state==='run')watch=true
  else if(e.code==='KeyC'&&state==='run'){orbit=true;angleSide=lane>0?-1:1}
- else if(['ArrowLeft','KeyA'].includes(e.code))left=true
- else if(['ArrowRight','KeyD'].includes(e.code))right=true
  else {
   if((e.code==='Space'||e.code==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();if(state==='run')drop();else if(state!=='finale')start()}
   if(e.code==='Escape'||e.code==='KeyP'){
@@ -1434,8 +1436,7 @@ onkeydown=e=>{
  // Only flight shortcuts return button focus to the game. Leave Shift+Tab native.
  if(state==='run'&&e.target.tagName==='BUTTON')e.target.blur()
 }
-onkeyup=e=>{if(['ArrowUp','KeyW'].includes(e.code))climb=false;if(['ArrowDown','KeyS'].includes(e.code))dive=false;if(e.code==='KeyV')watch=false
- if(e.code==='KeyC')orbit=false;if(['ArrowLeft','KeyA'].includes(e.code))left=false;if(['ArrowRight','KeyD'].includes(e.code))right=false}
+onkeyup=e=>{held.delete(e.code);if(e.code==='KeyV')watch=false;if(e.code==='KeyC')orbit=false}
 let down,y0,watch=false,observer=null
 onpointerdown=e=>{if(state==='run'&&!reverse&&!e.target.closest('button')){down=e.clientX;y0=e.clientY}}
 onpointermove=e=>{if(!reverse&&down!=null&&(drag!==null||abs(e.clientX-down)>4||abs(e.clientY-y0)>12)){drag=e.clientX;touchY=clamp((y0-e.clientY)/45,-2.4,4)}}

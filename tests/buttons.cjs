@@ -15,7 +15,17 @@ const {pathToFileURL} = require('node:url')
       while (n--) s = tick(1/30)
       return s
     }, n)
+    // A handoff between equivalent keys must keep steering until both are up.
+    for (const [held, released] of [['ArrowRight', 'd'], ['w', 'ArrowUp']]) {
+      await page.keyboard.down(held)
+      await page.keyboard.down(released)
+      await page.keyboard.up(released)
+    }
     const flight = await step(18)
+    await page.keyboard.up('ArrowRight')
+    await page.keyboard.up('w')
+    assert.ok(flight.lane > 4, 'right arrow still held: ' + flight.lane)
+    assert.ok(flight.alt > 2, 'W still held: ' + flight.alt)
     await page.focus('#drop')
     await page.keyboard.press('Enter')
     await step(1)
@@ -66,6 +76,15 @@ const {pathToFileURL} = require('node:url')
     const rewind = await step(1)
     assert.ok(rewind.reverse > 0)
     assert.equal(rewind.charges, flight.charges - 1)
+    // Ignore steering on the pause screen, including a key still held on resume.
+    await step(65)
+    await page.keyboard.press('p')
+    await page.keyboard.down('s')
+    await page.keyboard.press('p')
+    const resumed = await step(24)
+    await page.keyboard.up('s')
+    assert.equal(resumed.state, 'run')
+    assert.ok(Math.abs(resumed.alt) < .5, 'paused dive leaked into flight: ' + resumed.alt)
     console.log('Keyboard delivery, Tab order, sound, pause, resume and rewind passed')
   } finally {
     await browser.close()
